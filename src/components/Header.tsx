@@ -2,10 +2,10 @@ import Logo from "../components/Logo.tsx";
 import { auth } from "../db.ts";
 import { signOut } from "firebase/auth";
 import Button from "../components/Button.tsx";
-import useUser from "../hooks/useUser.ts";
+import useAuth from "../hooks/useAuth.ts";
 
 const Header = () => {
-  const user = useUser();
+  const { user } = useAuth();
 
   return (
     <header className="flex items-center justify-between py-6">

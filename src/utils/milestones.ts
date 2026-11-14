@@ -1,9 +1,8 @@
-import { add, formatDuration, intervalToDuration } from "date-fns";
+import { add } from "date-fns";
 import { milestones } from "../constants/milestones";
 import type { Milestone } from "../types";
 
-export const getCurrentMilestoneIndex = (quitDate: Date) => {
-  const currentDate = new Date();
+export const getCurrentMilestoneIndex = (currentDate: Date, quitDate: Date) => {
   let currentIndex = -1;
 
   for (let i = 0; i < milestones.length; i++) {
@@ -15,8 +14,14 @@ export const getCurrentMilestoneIndex = (quitDate: Date) => {
   return currentIndex;
 };
 
-export const getCurrentMilestone = (quitDate: Date): Milestone | undefined =>
-  milestones[getCurrentMilestoneIndex(quitDate)];
+export const getCurrentMilestone = (
+  currentDate: Date,
+  quitDate: Date,
+): Milestone | undefined =>
+  milestones[getCurrentMilestoneIndex(currentDate, quitDate)];
 
-export const getNextMilestone = (quitDate: Date): Milestone | undefined =>
-  milestones[getCurrentMilestoneIndex(quitDate) + 1];
+export const getNextMilestone = (
+  currentDate: Date,
+  quitDate: Date,
+): Milestone | undefined =>
+  milestones[getCurrentMilestoneIndex(currentDate, quitDate) + 1];
