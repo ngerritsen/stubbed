@@ -2,17 +2,31 @@ import { achievements } from "../constants/achievements";
 import type { Achievement } from "../types";
 import { getLastReachedIndex } from "./timeline";
 
-const RECENT_COUNT = 3;
+const SHOWN_COUNT = 4;
+const SHOWN_EARNED_COUNT = 3;
 
-/** The last earned achievements, newest first. */
-export const getRecentAchievements = (
+/**
+ * The last earned achievements followed by the next ones to earn, shortest time
+ * first. Always returns `SHOWN_COUNT` achievements.
+ */
+export const getShownAchievements = (
   currentDate: Date,
   quitDate: Date,
-): Achievement[] =>
-  achievements
-    .slice(0, getLastReachedIndex(achievements, currentDate, quitDate) + 1)
-    .slice(-RECENT_COUNT)
-    .reverse();
+): { achievement: Achievement; earned: boolean }[] => {
+  const earnedCount =
+    getLastReachedIndex(achievements, currentDate, quitDate) + 1;
+  const start = Math.min(
+    Math.max(earnedCount - SHOWN_EARNED_COUNT, 0),
+    achievements.length - SHOWN_COUNT,
+  );
+
+  return achievements
+    .slice(start, start + SHOWN_COUNT)
+    .map((achievement, i) => ({
+      achievement,
+      earned: start + i < earnedCount,
+    }));
+};
 
 export const getNextAchievement = (
   currentDate: Date,
