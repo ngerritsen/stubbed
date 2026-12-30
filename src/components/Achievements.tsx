@@ -1,9 +1,4 @@
-import { add, intervalToDuration } from "date-fns";
-import {
-  getNextAchievement,
-  getShownAchievements,
-} from "../utils/achievements.ts";
-import { formatDurationAbbreviated } from "../utils/date.ts";
+import { getShownAchievements } from "../utils/achievements.ts";
 import AchievementBadge from "./AchievementBadge.tsx";
 import Card from "./Card";
 
@@ -14,7 +9,6 @@ type Props = {
 
 const Achievements = ({ quitDate, currentDate }: Props) => {
   const shownAchievements = getShownAchievements(currentDate, quitDate);
-  const nextAchievement = getNextAchievement(currentDate, quitDate);
 
   return (
     <Card>
@@ -22,21 +16,15 @@ const Achievements = ({ quitDate, currentDate }: Props) => {
       <ul className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-6">
         {shownAchievements.map(({ achievement, earned }) => (
           <li key={achievement.title}>
-            <AchievementBadge achievement={achievement} earned={earned} />
+            <AchievementBadge
+              achievement={achievement}
+              earned={earned}
+              quitDate={quitDate}
+              currentDate={currentDate}
+            />
           </li>
         ))}
       </ul>
-      {nextAchievement && (
-        <p className="font-bold text-muted mt-6">
-          Next achievement: {nextAchievement.title} in{" "}
-          {formatDurationAbbreviated(
-            intervalToDuration({
-              start: currentDate,
-              end: add(quitDate, nextAchievement.time),
-            }),
-          )}
-        </p>
-      )}
     </Card>
   );
 };

@@ -1,3 +1,4 @@
+import { add } from "date-fns";
 import { achievements } from "../constants/achievements";
 import type { Achievement } from "../types";
 import { getLastReachedIndex } from "./timeline";
@@ -28,8 +29,14 @@ export const getShownAchievements = (
     }));
 };
 
-export const getNextAchievement = (
+/** Share of an achievement's time passed since the quit date, from 0 to 1. */
+export const getAchievementProgress = (
+  achievement: Achievement,
   currentDate: Date,
   quitDate: Date,
-): Achievement | undefined =>
-  achievements[getLastReachedIndex(achievements, currentDate, quitDate) + 1];
+) => {
+  const total = add(quitDate, achievement.time).getTime() - quitDate.getTime();
+  const passed = currentDate.getTime() - quitDate.getTime();
+
+  return Math.min(Math.max(passed / total, 0), 1);
+};
