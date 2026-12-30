@@ -3,6 +3,7 @@ import { intervalToDuration } from "date-fns";
 import Card from "../components/Card.tsx";
 import type { Profile as ProfileType } from "../types.ts";
 import { formatDurationAbbreviated } from "../utils/date.ts";
+import Achievements from "./Achievements.tsx";
 import Milestones from "./Milestones.tsx";
 import Money from "./Money.tsx";
 
@@ -42,6 +43,7 @@ const Profile = ({ profile, quitDate, onOpenSettings }: Props) => {
           </p>
         </Card>
         <Milestones quitDate={quitDate} currentDate={currentDate} />
+        <Achievements quitDate={quitDate} currentDate={currentDate} />
         <Money
           profile={profile}
           quitDate={quitDate}

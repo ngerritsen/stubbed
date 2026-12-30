@@ -9,6 +9,15 @@ export type Milestone = {
   icon: IconDefinition;
 };
 
+export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
+
+export type Achievement = {
+  time: Duration;
+  title: string;
+  rarity: Rarity;
+  icon: IconDefinition;
+};
+
 export type SmokingCosts = {
   cigarettesPerDay: number;
   cigarettesPerPack: number;
