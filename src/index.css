@@ -33,6 +33,7 @@
 }
 
 html {
+  color-scheme: dark;
   background-color: var(--color-bg);
   color: var(--color-fg);
 }
