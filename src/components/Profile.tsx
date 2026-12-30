@@ -1,37 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { onSnapshot, doc, setDoc } from "firebase/firestore";
-import { db } from "../db.ts";
-import Input from "../components/Input.tsx";
-import type { Profile as ProfileType } from "../types.ts";
-import Button from "../components/Button.tsx";
+import { useEffect, useState } from "react";
 import { intervalToDuration } from "date-fns";
 import Card from "../components/Card.tsx";
-import type { User } from "firebase/auth";
 import { formatDurationAbbreviated } from "../utils/date.ts";
 import Milestones from "./Milestones.tsx";
 import Money from "./Money.tsx";
 
 type Props = {
-  user: User;
+  quitDate: Date;
 };
 
 const REFRESH_TIME_MS = 10_000;
 
-const Profile = ({ user }: Props) => {
-  const [profile, setProfile] = useState<ProfileType | undefined>();
-  const dateRef = useRef<HTMLInputElement>(null);
-  const [currentDate, setCurrentDate] = useState<Date | undefined>(undefined);
-
-  useEffect(() => {
-    if (!user) return;
-
-    return onSnapshot(doc(db, "profiles", user.uid), (doc) => {
-      const data = doc.data();
-
-      setProfile({ quitDate: data?.quitDate?.toDate() });
-      setCurrentDate(new Date());
-    });
-  }, [user]);
+const Profile = ({ quitDate }: Props) => {
+  const [currentDate, setCurrentDate] = useState(() => new Date());
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -41,28 +22,8 @@ const Profile = ({ user }: Props) => {
     return () => clearInterval(interval);
   }, []);
 
-  const onSaveQuitDate = useCallback(() => {
-    if (!dateRef.current?.value || !user) return;
-
-    const quitDate = new Date(dateRef.current?.value);
-
-    setDoc(doc(db, "profiles", user.uid), { quitDate });
-  }, [user]);
-
-  if (!user || !currentDate) return null;
-
-  if (!profile?.quitDate) {
-    return (
-      <div className="mx-auto max-w-md mt-48 flex flex-col gap-4">
-        <h2 className="font-display font-bold text-3xl mb-2">Quit date</h2>
-        <Input type="datetime-local" ref={dateRef} />
-        <Button onClick={onSaveQuitDate}>Let's go!</Button>
-      </div>
-    );
-  }
-
   const quitTime = intervalToDuration({
-    start: profile.quitDate,
+    start: quitDate,
     end: currentDate,
   });
 
@@ -77,8 +38,8 @@ const Profile = ({ user }: Props) => {
             {formatDurationAbbreviated(quitTime)}
           </p>
         </Card>
-        <Milestones quitDate={profile.quitDate} currentDate={currentDate} />
-        <Money quitDate={profile.quitDate} currentDate={currentDate} />
+        <Milestones quitDate={quitDate} currentDate={currentDate} />
+        <Money quitDate={quitDate} currentDate={currentDate} />
       </div>
     </div>
   );
