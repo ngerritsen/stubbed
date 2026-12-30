@@ -1,6 +1,11 @@
 import type { Profile } from "../types.ts";
 import { DEFAULT_CURRENCY } from "../utils/currency.ts";
-import { calcSavings, formatCount, formatMoney } from "../utils/money.ts";
+import {
+  calcSavings,
+  calcUsualSpending,
+  formatCount,
+  formatMoney,
+} from "../utils/money.ts";
 import Button from "./Button.tsx";
 import Card from "./Card";
 
@@ -10,6 +15,18 @@ type Props = {
   currentDate: Date;
   onOpenSettings: () => void;
 };
+
+type StatProps = {
+  label: string;
+  value: string;
+};
+
+const Stat = ({ label, value }: StatProps) => (
+  <div className="flex flex-col-reverse justify-end">
+    <dt className="text-sm text-muted">{label}</dt>
+    <dd className="font-bold text-xl sm:text-2xl tabular-nums">{value}</dd>
+  </div>
+);
 
 const Money = ({ profile, quitDate, currentDate, onOpenSettings }: Props) => {
   const { cigarettesPerDay, cigarettesPerPack, packPrice, currency } = profile;
@@ -31,28 +48,35 @@ const Money = ({ profile, quitDate, currentDate, onOpenSettings }: Props) => {
     );
   }
 
-  const { cigarettes, packs, money } = calcSavings(currentDate, quitDate, {
-    cigarettesPerDay,
-    cigarettesPerPack,
-    packPrice,
-  });
+  const costs = { cigarettesPerDay, cigarettesPerPack, packPrice };
+  const { cigarettes, packs, money } = calcSavings(
+    currentDate,
+    quitDate,
+    costs,
+  );
+  const usualSpending = calcUsualSpending(costs);
+  const format = (amount: number) =>
+    formatMoney(amount, currency ?? DEFAULT_CURRENCY);
 
   return (
     <Card>
       <h2 className="uppercase text-sm text-muted mb-3">Money saved</h2>
-      <p className="font-bold text-5xl mb-6 text-accent">
-        {formatMoney(money, currency ?? DEFAULT_CURRENCY)}
+      <p className="font-bold text-5xl mb-6 text-accent tabular-nums">
+        {format(money)}
       </p>
       <dl className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col-reverse justify-end">
-          <dt className="text-sm text-muted">Cigarettes not smoked</dt>
-          <dd className="font-bold text-2xl">{formatCount(cigarettes)}</dd>
-        </div>
-        <div className="flex flex-col-reverse justify-end">
-          <dt className="text-sm text-muted">Packs not bought</dt>
-          <dd className="font-bold text-2xl">{formatCount(packs, 1)}</dd>
-        </div>
+        <Stat label="Cigarettes not smoked" value={formatCount(cigarettes)} />
+        <Stat label="Packs not bought" value={formatCount(packs, 1)} />
       </dl>
+      <div className="border-t border-line mt-5 pt-5">
+        <h3 className="text-sm text-muted mb-3">
+          What you'd spend if you still smoked
+        </h3>
+        <dl className="grid grid-cols-2 gap-4">
+          <Stat label="Per month" value={format(usualSpending.month)} />
+          <Stat label="Per year" value={format(usualSpending.year)} />
+        </dl>
+      </div>
     </Card>
   );
 };

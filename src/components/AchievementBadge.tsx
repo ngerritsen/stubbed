@@ -1,9 +1,9 @@
 import { faLock } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { add, formatDuration, intervalToDuration } from "date-fns";
-import type { Achievement, Rarity } from "../types.ts";
-import { getAchievementProgress } from "../utils/achievements.ts";
-import { formatDurationAbbreviated } from "../utils/date.ts";
+import { formatDuration } from "date-fns";
+import { rarityClassNames } from "../constants/rarities.ts";
+import type { Achievement } from "../types.ts";
+import { formatTimeLeft, getProgress } from "../utils/timeline.ts";
 import HexBadge from "./HexBadge.tsx";
 import ProgressBar from "./ProgressBar.tsx";
 
@@ -12,14 +12,6 @@ type Props = {
   earned: boolean;
   quitDate: Date;
   currentDate: Date;
-};
-
-const rarityClassNames: Record<Rarity, string> = {
-  common: "text-common",
-  uncommon: "text-uncommon",
-  rare: "text-rare",
-  epic: "text-epic",
-  legendary: "text-legendary",
 };
 
 const AchievementBadge = ({
@@ -31,10 +23,6 @@ const AchievementBadge = ({
   const colorClassName = earned
     ? rarityClassNames[achievement.rarity]
     : "text-muted";
-  const timeLeft = intervalToDuration({
-    start: currentDate,
-    end: add(quitDate, achievement.time),
-  });
 
   return (
     <div className="h-full flex flex-col items-center text-center">
@@ -53,9 +41,7 @@ const AchievementBadge = ({
           </div>
         )}
       </div>
-      <h3
-        className={`font-bold font-display lg:text-sm xl:text-base ${earned ? "" : "text-muted"}`}
-      >
+      <h3 className={`font-bold font-display ${earned ? "" : "text-muted"}`}>
         {achievement.title}
       </h3>
       {!earned && <p className="sr-only">Not earned yet</p>}
@@ -66,9 +52,9 @@ const AchievementBadge = ({
       {!earned && (
         <div className="w-24 max-w-full mt-auto">
           <ProgressBar
-            value={getAchievementProgress(achievement, currentDate, quitDate)}
+            value={getProgress(achievement.time, currentDate, quitDate)}
             label={`Progress to ${achievement.title}`}
-            details={`${formatDurationAbbreviated(timeLeft)} left`}
+            details={`${formatTimeLeft(achievement.time, currentDate, quitDate)} left`}
             className={rarityClassNames[achievement.rarity]}
           />
         </div>

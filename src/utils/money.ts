@@ -1,6 +1,7 @@
 import type { SmokingCosts } from "../types.ts";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
+const DAYS_PER_YEAR = 365;
 
 export const calcSavings = (
   currentDate: Date,
@@ -13,6 +14,18 @@ export const calcSavings = (
   const packs = cigarettes / cigarettesPerPack;
 
   return { cigarettes, packs, money: packs * packPrice };
+};
+
+/** What smoking would cost per month and per year. */
+export const calcUsualSpending = ({
+  cigarettesPerDay,
+  cigarettesPerPack,
+  packPrice,
+}: SmokingCosts) => {
+  const year =
+    (cigarettesPerDay / cigarettesPerPack) * packPrice * DAYS_PER_YEAR;
+
+  return { month: year / 12, year };
 };
 
 export const formatMoney = (amount: number, currency: string) =>

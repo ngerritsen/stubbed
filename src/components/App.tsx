@@ -67,7 +67,7 @@ const App = () => {
   };
 
   return (
-    <div className="container mx-auto px-6">
+    <div className="mx-auto max-w-275 px-6 pb-6">
       <Header
         loggedIn={user !== null}
         onOpenSettings={quitDate && openSettings}
