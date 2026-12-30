@@ -9,8 +9,14 @@ type Props = {
   children: React.ReactNode;
   /** The button that opens the dialog, which gets focus back on closing. */
   openerRef: RefObject<HTMLElement | null>;
+  /** Gets focus instead if the opener is gone by then. */
+  fallbackFocusRef?: RefObject<HTMLElement | null>;
   /** The part of the content to start at, instead of the top. */
   scrollToRef?: RefObject<HTMLElement | null>;
+  /** Turn off if a misclick would lose what the user entered. */
+  closeOnOutsideClick?: boolean;
+  /** Wide enough for a form, instead of a grid or timeline. */
+  narrow?: boolean;
   onClose: () => void;
 };
 
@@ -36,7 +42,10 @@ const Dialog = ({
   subtitle,
   children,
   openerRef,
+  fallbackFocusRef,
   scrollToRef,
+  closeOnOutsideClick = true,
+  narrow,
   onClose,
 }: Props) => {
   const ref = useRef<HTMLDialogElement>(null);
@@ -56,10 +65,11 @@ const Dialog = ({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="m-auto w-full h-dvh max-w-none max-h-none sm:w-[calc(100%-4rem)] sm:max-w-3xl sm:h-fit sm:max-h-[85dvh] open:flex flex-col overflow-hidden bg-surface text-fg sm:border border-muted/15 sm:rounded-lg backdrop:bg-black/70"
+      className={`m-auto w-full h-dvh max-w-none max-h-none sm:w-[calc(100%-4rem)] ${narrow ? "sm:max-w-lg" : "sm:max-w-3xl"} sm:h-fit sm:max-h-[85dvh] open:flex flex-col overflow-hidden bg-surface text-fg sm:border border-muted/15 sm:rounded-lg backdrop:bg-black/70`}
       onClose={() => {
         // Safari doesn't focus a clicked button, so it can't return there.
-        openerRef.current?.focus();
+        const opener = openerRef.current;
+        (opener?.isConnected ? opener : fallbackFocusRef?.current)?.focus();
         onClose();
       }}
       // Checking the press too ignores drags that end outside.
@@ -67,7 +77,9 @@ const Dialog = ({
         pressedOutside.current = isOutside(event);
       }}
       onClick={(event) => {
-        if (pressedOutside.current && isOutside(event)) onClose();
+        if (closeOnOutsideClick && pressedOutside.current && isOutside(event)) {
+          onClose();
+        }
       }}
     >
       {open && (

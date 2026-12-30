@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import useCurrentDate from "../hooks/useCurrentDate.ts";
 import type { Profile as ProfileType } from "../types.ts";
 import Achievements from "./Achievements.tsx";
@@ -8,7 +9,7 @@ import SmokeFreeTime from "./SmokeFreeTime.tsx";
 type Props = {
   profile: ProfileType;
   quitDate: Date;
-  onOpenSettings: () => void;
+  onOpenSettings: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 const REFRESH_TIME_MS = 10_000;

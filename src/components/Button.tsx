@@ -12,7 +12,7 @@ const variantClasses = {
 type Props = {
   ref?: React.Ref<HTMLButtonElement>;
   children?: React.ReactNode;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   type?: "button" | "submit";
   variant?: keyof typeof variantClasses;
   icon?: IconProp;

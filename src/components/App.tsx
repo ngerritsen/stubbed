@@ -1,5 +1,5 @@
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import useAuth from "../hooks/useAuth.ts";
 import useProfile from "../hooks/useProfile.ts";
 import Button from "./Button.tsx";
@@ -20,12 +20,19 @@ const App = () => {
     retrySave,
     dismissFailedSave,
   } = useProfile(user);
-  const [screen, setScreen] = useState<"home" | "settings">("home");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const settingsOpenerRef = useRef<HTMLButtonElement>(null);
   const quitDate = profile?.quitDate;
-  const openSettings = () => setScreen("settings");
 
-  // Start the next login on Home.
-  if (!user && screen !== "home") setScreen("home");
+  const openSettings = (event: MouseEvent<HTMLButtonElement>) => {
+    settingsOpenerRef.current = event.currentTarget;
+    setSettingsOpen(true);
+  };
+
+  // Keep Settings from reopening by itself after a logout or a rejected first
+  // save, which both take Home away.
+  if (!quitDate && settingsOpen) setSettingsOpen(false);
 
   const renderScreen = () => {
     if (!initialized) return null;
@@ -44,26 +51,28 @@ const App = () => {
       );
     }
 
-    if (screen === "settings") {
-      return (
+    return (
+      <>
+        <Profile
+          profile={profile}
+          quitDate={quitDate}
+          onOpenSettings={openSettings}
+        />
         <Settings
+          open={settingsOpen}
           profile={profile}
           accountName={user.displayName || user.email || undefined}
+          openerRef={settingsOpenerRef}
+          fallbackFocusRef={settingsButtonRef}
           onSave={(changes) => {
+            // Saving completes the profile, which removes the button for that.
+            settingsOpenerRef.current = settingsButtonRef.current;
             saveProfile(changes);
-            setScreen("home");
+            setSettingsOpen(false);
           }}
-          onCancel={() => setScreen("home")}
+          onClose={() => setSettingsOpen(false)}
         />
-      );
-    }
-
-    return (
-      <Profile
-        profile={profile}
-        quitDate={quitDate}
-        onOpenSettings={openSettings}
-      />
+      </>
     );
   };
 
@@ -71,6 +80,7 @@ const App = () => {
     <div className="mx-auto max-w-275 px-6 pb-6">
       <Header
         loggedIn={user !== null}
+        settingsButtonRef={settingsButtonRef}
         onOpenSettings={quitDate && openSettings}
       />
       {saveFailed && (

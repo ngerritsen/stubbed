@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import type { Profile } from "../types.ts";
 import { DEFAULT_CURRENCY } from "../utils/currency.ts";
 import {
@@ -13,7 +14,7 @@ type Props = {
   profile: Profile;
   quitDate: Date;
   currentDate: Date;
-  onOpenSettings: () => void;
+  onOpenSettings: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 type StatProps = {
