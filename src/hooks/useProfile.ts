@@ -18,7 +18,16 @@ const useProfile = (user: User | null) => {
       (doc) => {
         const data = doc.data();
 
-        setSnapshot({ uid, profile: { quitDate: data?.quitDate?.toDate() } });
+        setSnapshot({
+          uid,
+          profile: {
+            quitDate: data?.quitDate?.toDate(),
+            cigarettesPerDay: data?.cigarettesPerDay,
+            cigarettesPerPack: data?.cigarettesPerPack,
+            packPrice: data?.packPrice,
+            currency: data?.currency,
+          },
+        });
       },
       (error) => {
         console.log(error);

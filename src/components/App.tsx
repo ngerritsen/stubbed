@@ -12,6 +12,7 @@ const App = () => {
   const { loaded, profile, saveProfile } = useProfile(user);
   const [screen, setScreen] = useState<"home" | "settings">("home");
   const quitDate = profile?.quitDate;
+  const openSettings = () => setScreen("settings");
 
   // Start the next login on Home.
   if (!user && screen !== "home") setScreen("home");
@@ -23,8 +24,12 @@ const App = () => {
 
     if (!quitDate) {
       return (
-        <div className="mx-auto max-w-md mt-48">
-          <ProfileForm submitLabel="Let's go!" onSave={saveProfile} />
+        <div className="mx-auto max-w-md mt-12">
+          <ProfileForm
+            profile={profile}
+            submitLabel="Let's go!"
+            onSave={saveProfile}
+          />
         </div>
       );
     }
@@ -32,7 +37,7 @@ const App = () => {
     if (screen === "settings") {
       return (
         <Settings
-          quitDate={quitDate}
+          profile={profile}
           onSave={(changes) => {
             saveProfile(changes);
             setScreen("home");
@@ -42,14 +47,20 @@ const App = () => {
       );
     }
 
-    return <Profile quitDate={quitDate} />;
+    return (
+      <Profile
+        profile={profile}
+        quitDate={quitDate}
+        onOpenSettings={openSettings}
+      />
+    );
   };
 
   return (
     <div className="container mx-auto px-6">
       <Header
         loggedIn={user !== null}
-        onOpenSettings={quitDate && (() => setScreen("settings"))}
+        onOpenSettings={quitDate && openSettings}
       />
       {renderScreen()}
     </div>

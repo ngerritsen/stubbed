@@ -5,16 +5,16 @@ import Button from "./Button.tsx";
 import ProfileForm from "./ProfileForm.tsx";
 
 type Props = {
-  quitDate: Date;
+  profile: Profile;
   onSave: (profile: Profile) => void;
   onCancel: () => void;
 };
 
-const Settings = ({ quitDate, onSave, onCancel }: Props) => (
+const Settings = ({ profile, onSave, onCancel }: Props) => (
   <div className="mx-auto max-w-md mt-12 flex flex-col gap-8">
     <h2 className="font-display font-bold text-3xl">Settings</h2>
     <ProfileForm
-      quitDate={quitDate}
+      profile={profile}
       submitLabel="Save"
       onSave={onSave}
       onCancel={onCancel}

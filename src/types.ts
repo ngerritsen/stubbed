@@ -9,4 +9,14 @@ export type Milestone = {
   icon: IconDefinition;
 };
 
-export type Profile = { quitDate?: Date };
+export type SmokingCosts = {
+  cigarettesPerDay: number;
+  cigarettesPerPack: number;
+  packPrice: number;
+};
+
+export type Profile = Partial<SmokingCosts> & {
+  quitDate?: Date;
+  /** ISO 4217 code of the currency `packPrice` is in. */
+  currency?: string;
+};

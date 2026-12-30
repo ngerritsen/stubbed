@@ -1,51 +1,96 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import type { Profile } from "../types.ts";
+import { DEFAULT_CURRENCY, getCurrencyOptions } from "../utils/currency.ts";
 import { formatDateTimeInput } from "../utils/date.ts";
+import { parseProfileForm, type ProfileErrors } from "../utils/profile.ts";
 import Button from "./Button.tsx";
 import Input from "./Input.tsx";
+import Select from "./Select.tsx";
 
 type Props = {
-  quitDate?: Date;
+  profile?: Profile;
   submitLabel: string;
   onSave: (profile: Profile) => void;
   onCancel?: () => void;
 };
 
-const ProfileForm = ({ quitDate, submitLabel, onSave, onCancel }: Props) => {
-  const dateRef = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState<string | undefined>();
+const DEFAULT_CIGARETTES_PER_PACK = 20;
 
-  const onSubmit = (event: React.SyntheticEvent) => {
+const ProfileForm = ({ profile, submitLabel, onSave, onCancel }: Props) => {
+  const [errors, setErrors] = useState<ProfileErrors>({});
+  const currencyOptions = useMemo(
+    () => getCurrencyOptions(profile?.currency),
+    [profile?.currency],
+  );
+
+  const onSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const value = dateRef.current?.value;
+    const result = parseProfileForm(new FormData(event.currentTarget));
 
-    if (!value) {
-      setError("Enter the date and time you quit.");
+    if (!result.profile) {
+      setErrors(result.errors);
       return;
     }
 
-    const newQuitDate = new Date(value);
-
-    if (newQuitDate > new Date()) {
-      setError("Your quit date can't be in the future.");
-      return;
-    }
-
-    setError(undefined);
-    onSave({ quitDate: newQuitDate });
+    setErrors({});
+    onSave(result.profile);
   };
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={onSubmit}>
       <Input
+        name="quitDate"
         type="datetime-local"
         label="Quit date"
-        ref={dateRef}
-        defaultValue={quitDate && formatDateTimeInput(quitDate)}
-        error={error}
+        defaultValue={
+          profile?.quitDate && formatDateTimeInput(profile.quitDate)
+        }
+        error={errors.quitDate}
         fullWidth
       />
+      <Input
+        name="cigarettesPerDay"
+        type="number"
+        label="Cigarettes per day"
+        defaultValue={profile?.cigarettesPerDay}
+        min={1}
+        step={1}
+        inputMode="numeric"
+        error={errors.cigarettesPerDay}
+        fullWidth
+      />
+      <Input
+        name="cigarettesPerPack"
+        type="number"
+        label="Cigarettes per pack"
+        defaultValue={profile?.cigarettesPerPack ?? DEFAULT_CIGARETTES_PER_PACK}
+        min={1}
+        step={1}
+        inputMode="numeric"
+        error={errors.cigarettesPerPack}
+        fullWidth
+      />
+      <div className="grid grid-cols-2 gap-4">
+        <Input
+          name="packPrice"
+          type="number"
+          label="Cost of a pack"
+          defaultValue={profile?.packPrice}
+          min={0}
+          step="any"
+          inputMode="decimal"
+          error={errors.packPrice}
+          fullWidth
+        />
+        <Select
+          name="currency"
+          label="Currency"
+          options={currencyOptions}
+          defaultValue={profile?.currency ?? DEFAULT_CURRENCY}
+          fullWidth
+        />
+      </div>
       <Button type="submit" fullWidth>
         {submitLabel}
       </Button>

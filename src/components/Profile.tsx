@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { intervalToDuration } from "date-fns";
 import Card from "../components/Card.tsx";
+import type { Profile as ProfileType } from "../types.ts";
 import { formatDurationAbbreviated } from "../utils/date.ts";
 import Milestones from "./Milestones.tsx";
 import Money from "./Money.tsx";
 
 type Props = {
+  profile: ProfileType;
   quitDate: Date;
+  onOpenSettings: () => void;
 };
 
 const REFRESH_TIME_MS = 10_000;
 
-const Profile = ({ quitDate }: Props) => {
+const Profile = ({ profile, quitDate, onOpenSettings }: Props) => {
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
   useEffect(() => {
@@ -39,7 +42,12 @@ const Profile = ({ quitDate }: Props) => {
           </p>
         </Card>
         <Milestones quitDate={quitDate} currentDate={currentDate} />
-        <Money quitDate={quitDate} currentDate={currentDate} />
+        <Money
+          profile={profile}
+          quitDate={quitDate}
+          currentDate={currentDate}
+          onOpenSettings={onOpenSettings}
+        />
       </div>
     </div>
   );

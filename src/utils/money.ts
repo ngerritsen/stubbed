@@ -1,21 +1,27 @@
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
-const PRICE_PER_SMOKE = 0.65;
+import type { SmokingCosts } from "../types.ts";
 
-export const calcMoneySaved = (
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+export const calcSavings = (
   currentDate: Date,
   quitDate: Date,
-  smokesPerDay = 10,
+  { cigarettesPerDay, cigarettesPerPack, packPrice }: SmokingCosts,
 ) => {
   const elapsedMs = currentDate.getTime() - quitDate.getTime();
   const elapsedDays = elapsedMs / MS_PER_DAY;
-  const smokesSaved = Math.max(0, Math.floor(elapsedDays * smokesPerDay));
-  return PRICE_PER_SMOKE * smokesSaved;
+  const cigarettes = Math.max(0, Math.floor(elapsedDays * cigarettesPerDay));
+  const packs = cigarettes / cigarettesPerPack;
+
+  return { cigarettes, packs, money: packs * packPrice };
 };
 
-export const formatMoney = (amount: number) => {
-  const formatter = new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: "EUR",
-  });
-  return formatter.format(amount);
-};
+export const formatMoney = (amount: number, currency: string) =>
+  new Intl.NumberFormat(undefined, { style: "currency", currency }).format(
+    amount,
+  );
+
+export const formatCount = (count: number, decimals = 0) =>
+  new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(count);

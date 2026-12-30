@@ -7,15 +7,15 @@ Covers the info a user provides about their quit attempt: entering it on first r
 ## Requirements
 
 ### Requirement: First-run entry
-The system SHALL ask a logged-in user without a quit date to enter one before showing Home.
+The system SHALL ask a logged-in user without a quit date to enter their quit date, cigarettes per day, cigarettes per pack, cost of a pack and currency before showing Home.
 
 #### Scenario: No quit date yet
 - **WHEN** a logged-in user has no saved quit date
-- **THEN** the system shows the quit date form instead of Home
+- **THEN** the system shows the profile form instead of Home
 
 #### Scenario: First quit date saved
-- **WHEN** the user submits a valid quit date on first run
-- **THEN** the system saves it and shows Home
+- **WHEN** the user submits the form on first run with valid values
+- **THEN** the system saves all of them and shows Home
 
 ### Requirement: Quit date validation
 The system SHALL reject a quit date that is empty or in the future, on first run and in Settings, and show a message explaining why.
@@ -75,3 +75,65 @@ The system SHALL let a logged-in user log out from Settings, or from the header 
 #### Scenario: Login after logging out from Settings
 - **WHEN** a user logs out from Settings and a user with a saved quit date then logs in
 - **THEN** the system shows Home, not Settings
+
+### Requirement: Smoking habit validation
+The system SHALL require cigarettes per day and cigarettes per pack to be whole numbers of at least 1, on first run and in Settings.
+
+#### Scenario: Invalid count
+- **WHEN** the user submits a count that is empty, below 1 or not a whole number
+- **THEN** nothing is saved and a message at that field explains what is needed
+
+### Requirement: Pack cost validation
+The system SHALL require the cost of a pack to be a number of 0 or more, on first run and in Settings.
+
+#### Scenario: Invalid cost
+- **WHEN** the user submits a cost that is empty or below 0
+- **THEN** nothing is saved and a message at that field explains what is needed
+
+#### Scenario: Cost with decimals
+- **WHEN** the user submits a cost of 12.50
+- **THEN** the system accepts it
+
+### Requirement: All errors shown together
+The system SHALL show a message at every invalid field when the profile form is submitted.
+
+#### Scenario: Several invalid fields
+- **WHEN** the user submits the form with more than one invalid field
+- **THEN** nothing is saved and each invalid field shows its own message
+
+### Requirement: Currency choice
+The system SHALL let the user choose the currency of the pack cost from a list showing each currency's code and name.
+
+#### Scenario: Choose a currency
+- **WHEN** the user picks a currency and saves
+- **THEN** that currency is saved with their profile
+
+#### Scenario: Change currency only
+- **WHEN** the user changes the currency and leaves the cost as it is
+- **THEN** the cost keeps the same number and is not converted
+
+#### Scenario: Saved currency not in the list
+- **WHEN** the saved currency is not among those the browser offers
+- **THEN** it is still listed and selected
+
+### Requirement: Form defaults
+The system SHALL prefill 20 cigarettes per pack and EUR when the user has no saved value for them.
+
+#### Scenario: Nothing saved
+- **WHEN** the profile form opens for a user without saved smoking habits and pack cost
+- **THEN** cigarettes per pack is 20, currency is EUR, and cigarettes per day and pack cost are empty
+
+### Requirement: Edit smoking habits and pack cost
+The system SHALL let the user change their cigarettes per day, cigarettes per pack, pack cost and currency in Settings.
+
+#### Scenario: Prefilled values
+- **WHEN** a user with saved values opens Settings
+- **THEN** the form shows those values
+
+#### Scenario: Save new values
+- **WHEN** the user saves valid new values
+- **THEN** the system returns to Home, where the savings reflect them
+
+#### Scenario: Cancel changes
+- **WHEN** the user changes values and cancels
+- **THEN** the system returns to Home and the saved values are unchanged
