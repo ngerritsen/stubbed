@@ -5,7 +5,12 @@ type Props = {
 };
 
 const Notice = ({ children }: Props) => (
-  <div className="p-6 border-uncommon">{children}</div>
+  <div
+    role="alert"
+    className="p-5 mb-4 rounded-lg bg-surface border border-danger flex flex-wrap items-center gap-4"
+  >
+    {children}
+  </div>
 );
 
 export default Notice;

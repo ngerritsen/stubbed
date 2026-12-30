@@ -1,15 +1,25 @@
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import useAuth from "../hooks/useAuth.ts";
 import useProfile from "../hooks/useProfile.ts";
+import Button from "./Button.tsx";
 import Header from "./Header.tsx";
 import Login from "./Login.tsx";
+import Notice from "./Notice.tsx";
 import Profile from "./Profile.tsx";
 import ProfileForm from "./ProfileForm.tsx";
 import Settings from "./Settings.tsx";
 
 const App = () => {
   const { initialized, user } = useAuth();
-  const { loaded, profile, saveProfile } = useProfile(user);
+  const {
+    loaded,
+    profile,
+    saveProfile,
+    saveFailed,
+    retrySave,
+    dismissFailedSave,
+  } = useProfile(user);
   const [screen, setScreen] = useState<"home" | "settings">("home");
   const quitDate = profile?.quitDate;
   const openSettings = () => setScreen("settings");
@@ -62,6 +72,22 @@ const App = () => {
         loggedIn={user !== null}
         onOpenSettings={quitDate && openSettings}
       />
+      {saveFailed && (
+        <Notice>
+          <p className="flex-1 min-w-48 font-bold">
+            Your changes weren't saved.
+          </p>
+          <div className="flex items-center gap-2">
+            <Button onClick={retrySave}>Try again</Button>
+            <Button
+              variant="icon"
+              icon={faXmark}
+              label="Dismiss"
+              onClick={dismissFailedSave}
+            />
+          </div>
+        </Notice>
+      )}
       {renderScreen()}
     </div>
   );
