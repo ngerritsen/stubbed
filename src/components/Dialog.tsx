@@ -9,6 +9,8 @@ type Props = {
   children: React.ReactNode;
   /** The button that opens the dialog, which gets focus back on closing. */
   openerRef: RefObject<HTMLElement | null>;
+  /** The part of the content to start at, instead of the top. */
+  scrollToRef?: RefObject<HTMLElement | null>;
   onClose: () => void;
 };
 
@@ -34,6 +36,7 @@ const Dialog = ({
   subtitle,
   children,
   openerRef,
+  scrollToRef,
   onClose,
 }: Props) => {
   const ref = useRef<HTMLDialogElement>(null);
@@ -41,9 +44,13 @@ const Dialog = ({
   const titleId = useId();
 
   useEffect(() => {
-    if (open) ref.current?.showModal();
-    else ref.current?.close();
-  }, [open]);
+    if (open) {
+      ref.current?.showModal();
+      scrollToRef?.current?.scrollIntoView({ block: "center" });
+    } else {
+      ref.current?.close();
+    }
+  }, [open, scrollToRef]);
 
   return (
     <dialog

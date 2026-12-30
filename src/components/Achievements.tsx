@@ -4,9 +4,9 @@ import {
   getShownAchievements,
 } from "../utils/achievements.ts";
 import AchievementBadge from "./AchievementBadge.tsx";
-import Button from "./Button.tsx";
 import Card from "./Card";
 import Dialog from "./Dialog.tsx";
+import ViewAllHeader from "./ViewAllHeader.tsx";
 
 type Props = {
   quitDate: Date;
@@ -23,20 +23,13 @@ const Achievements = ({ quitDate, currentDate }: Props) => {
 
   return (
     <Card>
-      <div className="flex items-center justify-between gap-3 -mt-3 mb-1">
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          <h2 className="uppercase text-sm text-muted">Achievements</h2>
-          <p className="text-sm text-muted">{earnedText}</p>
-        </div>
-        <Button
-          ref={viewAllRef}
-          variant="text"
-          label="View all achievements"
-          onClick={() => setDialogOpen(true)}
-        >
-          View all
-        </Button>
-      </div>
+      <ViewAllHeader
+        title="Achievements"
+        subtitle={earnedText}
+        buttonRef={viewAllRef}
+        buttonLabel="View all achievements"
+        onViewAll={() => setDialogOpen(true)}
+      />
       <ul className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-6">
         {shownAchievements.map(({ achievement, earned }) => (
           <li key={achievement.title}>

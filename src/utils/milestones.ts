@@ -2,21 +2,42 @@ import { milestones } from "../constants/milestones";
 import type { Milestone } from "../types";
 import { getLastReachedIndex } from "./timeline";
 
-export type MilestoneStatus = "reached" | "current" | "next";
+export type MilestoneStatus = "reached" | "current" | "next" | "upcoming";
+
+export type MilestoneWithStatus = {
+  milestone: Milestone;
+  status: MilestoneStatus;
+};
+
+const getStatus = (index: number, currentIndex: number): MilestoneStatus => {
+  if (index < currentIndex) return "reached";
+  if (index === currentIndex) return "current";
+  if (index === currentIndex + 1) return "next";
+  return "upcoming";
+};
+
+/** All milestones, shortest time first. */
+export const getMilestones = (
+  currentDate: Date,
+  quitDate: Date,
+): MilestoneWithStatus[] => {
+  const currentIndex = getLastReachedIndex(milestones, currentDate, quitDate);
+
+  return milestones.map((milestone, i) => ({
+    milestone,
+    status: getStatus(i, currentIndex),
+  }));
+};
 
 /** The previous, current and next milestone, as far as they exist. */
 export const getShownMilestones = (
   currentDate: Date,
   quitDate: Date,
-): { milestone: Milestone; status: MilestoneStatus }[] => {
+): MilestoneWithStatus[] => {
   const currentIndex = getLastReachedIndex(milestones, currentDate, quitDate);
-  const start = Math.max(currentIndex - 1, 0);
 
-  return milestones.slice(start, currentIndex + 2).map((milestone, i) => {
-    const index = start + i;
-
-    if (index > currentIndex) return { milestone, status: "next" };
-    if (index === currentIndex) return { milestone, status: "current" };
-    return { milestone, status: "reached" };
-  });
+  return getMilestones(currentDate, quitDate).slice(
+    Math.max(currentIndex - 1, 0),
+    currentIndex + 2,
+  );
 };
