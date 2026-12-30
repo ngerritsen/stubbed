@@ -48,6 +48,7 @@ const App = () => {
       return (
         <Settings
           profile={profile}
+          accountName={user.displayName || user.email || undefined}
           onSave={(changes) => {
             saveProfile(changes);
             setScreen("home");
