@@ -5,6 +5,25 @@ import { getLastReachedIndex } from "./timeline";
 const SHOWN_COUNT = 4;
 const SHOWN_EARNED_COUNT = 3;
 
+type AchievementStatus = { achievement: Achievement; earned: boolean };
+
+/** All achievements, shortest time first. */
+export const getAchievements = (
+  currentDate: Date,
+  quitDate: Date,
+): AchievementStatus[] => {
+  const lastEarnedIndex = getLastReachedIndex(
+    achievements,
+    currentDate,
+    quitDate,
+  );
+
+  return achievements.map((achievement, i) => ({
+    achievement,
+    earned: i <= lastEarnedIndex,
+  }));
+};
+
 /**
  * The last earned achievements followed by the next ones to earn, shortest time
  * first. Always returns `SHOWN_COUNT` achievements.
@@ -12,20 +31,15 @@ const SHOWN_EARNED_COUNT = 3;
 export const getShownAchievements = (
   currentDate: Date,
   quitDate: Date,
-): { achievement: Achievement; earned: boolean }[] => {
-  const earnedCount =
-    getLastReachedIndex(achievements, currentDate, quitDate) + 1;
+): AchievementStatus[] => {
+  const all = getAchievements(currentDate, quitDate);
+  const earnedCount = all.filter(({ earned }) => earned).length;
   const start = Math.min(
     Math.max(earnedCount - SHOWN_EARNED_COUNT, 0),
-    achievements.length - SHOWN_COUNT,
+    all.length - SHOWN_COUNT,
   );
 
-  return achievements
-    .slice(start, start + SHOWN_COUNT)
-    .map((achievement, i) => ({
-      achievement,
-      earned: start + i < earnedCount,
-    }));
+  return all.slice(start, start + SHOWN_COUNT);
 };
 
 export const getNextAchievement = (

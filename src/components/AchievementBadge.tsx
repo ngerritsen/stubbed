@@ -12,6 +12,8 @@ type Props = {
   earned: boolean;
   quitDate: Date;
   currentDate: Date;
+  /** Smaller title, for narrow columns. */
+  compact?: boolean;
 };
 
 const AchievementBadge = ({
@@ -19,6 +21,7 @@ const AchievementBadge = ({
   earned,
   quitDate,
   currentDate,
+  compact,
 }: Props) => {
   const colorClassName = earned
     ? rarityClassNames[achievement.rarity]
@@ -41,7 +44,9 @@ const AchievementBadge = ({
           </div>
         )}
       </div>
-      <h3 className={`font-bold font-display ${earned ? "" : "text-muted"}`}>
+      <h3
+        className={`font-bold font-display ${compact ? "text-sm" : ""} ${earned ? "" : "text-muted"}`}
+      >
         {achievement.title}
       </h3>
       {!earned && <p className="sr-only">Not earned yet</p>}

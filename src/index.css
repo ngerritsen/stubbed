@@ -36,4 +36,10 @@ html {
   color-scheme: dark;
   background-color: var(--color-bg);
   color: var(--color-fg);
+  /* Keeps the page in place when a dialog hides its scrollbar. */
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
 }

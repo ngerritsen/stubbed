@@ -6,20 +6,23 @@ const variantClasses = {
   default:
     "gap-3 px-5 py-3 rounded-lg bg-surface border border-muted/15 hover:bg-raised/60",
   icon: "min-w-11 min-h-11 text-xl text-muted hover:text-fg",
+  text: "shrink-0 min-h-11 text-sm text-muted hover:text-fg",
 };
 
 type Props = {
+  ref?: React.Ref<HTMLButtonElement>;
   children?: React.ReactNode;
   onClick?: () => void;
   type?: "button" | "submit";
   variant?: keyof typeof variantClasses;
   icon?: IconProp;
-  /** Accessible name, for buttons that only show an icon. */
+  /** Accessible name, if the icon or text alone isn't clear enough. */
   label?: string;
   fullWidth?: boolean;
 };
 
 const Button = ({
+  ref,
   children,
   onClick,
   type = "button",
@@ -29,6 +32,7 @@ const Button = ({
   fullWidth,
 }: Props) => (
   <button
+    ref={ref}
     type={type}
     aria-label={label}
     className={`flex items-center justify-center cursor-pointer font-bold ${variantClasses[variant]} ${fullWidth ? "w-full" : ""}`}

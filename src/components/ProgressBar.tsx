@@ -27,7 +27,10 @@ const ProgressBar = ({ value, label, details, className }: Props) => {
       setPinned(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key !== "Escape") return;
+      // Keeps a dialog around it open.
+      event.preventDefault();
+      close();
     };
     // Tapping elsewhere doesn't always move focus on touch screens.
     const handlePointerDown = (event: PointerEvent) => {
@@ -78,7 +81,7 @@ const ProgressBar = ({ value, label, details, className }: Props) => {
       {open && (
         <div
           aria-hidden="true"
-          className="absolute z-10 bottom-full left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-md bg-raised border border-muted/30 shadow-lg text-sm text-fg whitespace-nowrap"
+          className="absolute z-10 bottom-full left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-md bg-raised border border-muted/30 shadow-lg text-sm text-fg text-center w-max max-w-28 lg:max-w-none"
         >
           {details}
         </div>
