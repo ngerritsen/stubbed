@@ -1,9 +1,9 @@
 import { format, formatDuration, type Duration } from "date-fns";
 
+// No weeks: `intervalToDuration` never returns them.
 const durationKeys: (keyof Duration)[] = [
   "years",
   "months",
-  "weeks",
   "days",
   "hours",
   "minutes",
@@ -22,7 +22,7 @@ export const formatDurationAbbreviated = (duration: Duration) => {
     }
   }
 
-  return formatDuration(duration, { format: keys });
+  return formatDuration(duration, { format: keys }) || "less than a second";
 };
 
 /** Formats a date in local time, as expected by a `datetime-local` input. */
