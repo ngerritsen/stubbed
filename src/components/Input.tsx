@@ -33,7 +33,8 @@ const Input = ({
       </label>
       <input
         id={id}
-        className={`px-4 py-3 border rounded ${error ? "border-danger" : "border-muted/80"} ${fullWidth ? "w-full" : ""}`}
+        // iOS ignores the width of date inputs that have their native look.
+        className={`min-w-0 px-4 py-3 border rounded ${type === "datetime-local" ? "appearance-none" : ""} ${error ? "border-danger" : "border-muted/80"} ${fullWidth ? "w-full" : ""}`}
         name={name}
         type={type}
         defaultValue={defaultValue}
